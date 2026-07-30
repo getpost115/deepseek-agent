@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="api_key_hint">sk-…</string>
+    <string name="api_key_message">Enter your DeepSeek API key to authenticate the agent.</string>
+    <string name="api_key_title">DeepSeek API Key</string>
+    <string name="app_name">DeepSeek Agent</string>
+    <string name="cancel">Cancel</string>
+    <string name="error_title">Error</string>
+    <string name="ok">OK</string>
+    <string name="retry">Retry</string>
+    <string name="status_extracting">Extracting environment…</string>
+    <string name="status_initializing">Initializing…</string>
+    <string name="status_installing">Installing DeepSeek agent…</string>
+    <string name="status_ready">Ready</string>
+    <string name="status_starting">Starting server…</string>
+    <style name="Theme.DeepSeekAgent" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">#0a0a0f</item>
+    </style>
+</resources>

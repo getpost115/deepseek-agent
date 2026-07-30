@@ -1,0 +1,25 @@
+R_DEF: Internal format may change without notice
+local
+drawable ic_launcher_background
+drawable ic_launcher_foreground
+id loadingOverlay
+id progressBar
+id statusDetail
+id statusText
+id webView
+layout activity_main
+mipmap ic_launcher
+string api_key_hint
+string api_key_message
+string api_key_title
+string app_name
+string cancel
+string error_title
+string ok
+string retry
+string status_extracting
+string status_initializing
+string status_installing
+string status_ready
+string status_starting
+style Theme.DeepSeekAgent

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>DeepSeek Agent</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0f;color:#00ff88;font-family:'Courier New',monospace;height:100vh;display:flex;flex-direction:column}
+.header{background:#0d0d1a;border-bottom:1px solid #00ff8833;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.header h1{font-size:15px;color:#00ff88;letter-spacing:1px}
+.header .dot{display:inline-block;width:7px;height:7px;border-radius:50%}
+.dot.green{background:#00ff88;box-shadow:0 0 8px #00ff88}
+.dot.red{background:#ff0040;box-shadow:0 0 8px #ff0040}
+.header .info{font-size:11px;color:#666;margin-left:auto}
+.chat{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.chat::-webkit-scrollbar{width:4px}
+.chat::-webkit-scrollbar-thumb{background:#00ff8833;border-radius:2px}
+.msg{max-width:90%;padding:8px 12px;border-radius:6px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:#00ff8812;border:1px solid #00ff8822;color:#00ffcc}
+.msg.agent{align-self:flex-start;background:#0d0d1a;border:1px solid #00ff8811;color:#00ff88}
+.msg.system{align-self:center;background:#00ff8808;border:1px solid #00ff8811;color:#666;font-size:11px}
+.msg .label{font-size:10px;color:#666;margin-bottom:4px}
+.input-area{display:flex;gap:8px;padding:10px 16px;border-top:1px solid #00ff8833;background:#0d0d1a;flex-shrink:0}
+.input-area input{flex:1;padding:10px 14px;background:#0a0a12;border:1px solid #00ff8833;color:#00ff88;border-radius:4px;font-family:inherit;font-size:13px;outline:none}
+.input-area input:focus{border-color:#00ff88}
+.btn{padding:8px 16px;background:#00ff8811;border:1px solid #00ff8844;color:#00ff88;cursor:pointer;border-radius:4px;font-family:inherit;font-size:12px}
+.btn:hover{background:#00ff8822;border-color:#00ff88}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>⎷ DeepSeek Agent</h1>
+  <span class="dot green" id="dot"></span>
+  <span class="info" id="status">connected</span>
+</div>
+<div class="chat" id="chat"></div>
+<div class="input-area">
+  <input type="text" id="input" placeholder="command..." onkeydown="if(event.key==='Enter')send()">
+  <button class="btn" onclick="send()">→</button>
+</div>
+<script>
+const chat=document.getElementById('chat'),input=document.getElementById('input');
+const dot=document.getElementById('dot'),statusEl=document.getElementById('status');
+function addMsg(text,type,label){
+  const d=document.createElement('div');d.className='msg '+type;
+  if(label)d.innerHTML='<div class="label">'+label+'</div>'+esc(text);
+  else d.textContent=text;
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+let ws=null;
+function connect(){
+  ws=new WebSocket('ws://'+location.host);
+  ws.onopen=()=>{dot.className='dot green';statusEl.textContent='connected';input.disabled=false;input.focus()};
+  ws.onclose=()=>{dot.className='dot red';statusEl.textContent='disconnected';input.disabled=true;setTimeout(connect,2000)};
+  ws.onmessage=e=>{
+    const d=JSON.parse(e.data);
+    if(d.type==='result')addMsg(d.command,'user','command'),addMsg(d.response||'(done)','agent','deepseek');
+    if(d.type==='error')addMsg(d.message,'system');
+  };
+}
+async function send(){
+  const cmd=input.value.trim();if(!cmd||!ws)return;
+  input.value='';addMsg(cmd,'user','command');
+  ws.send(JSON.stringify({command:cmd}));
+}
+connect();addMsg('DeepSeek Agent ready. Send a command.','system');
+</script>
+</body>
+</html>
